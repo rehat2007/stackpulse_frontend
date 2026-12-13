@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/app/live-refresh";
 import { Sidebar } from "@/components/app/sidebar";
 import { Topbar } from "@/components/app/topbar";
 import { SessionProvider } from "@/components/app/session-provider";
@@ -16,6 +17,7 @@ export function AppShell({
   return (
     <SessionProvider session={session} notifications={notifications}>
       <div className="min-h-screen bg-bg">
+        <LiveRefresh />
         <div aria-hidden className="bg-page-glow pointer-events-none fixed inset-0 z-0" />
         <Sidebar />
         <div className="relative z-10 lg:pl-[252px]">
