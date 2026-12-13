@@ -37,10 +37,13 @@ NEXT_PUBLIC_USE_MOCK=false
 | `/login` | Sign in / create account |
 | `/app` | Monitoring overview |
 | `/app/projects` | Projects |
+| `/app/projects/[id]` | Project settings + monitors |
 | `/app/monitors` | Monitors |
+| `/app/monitors/[id]` | Monitor detail, checks, chart, incidents |
 | `/app/incidents` | Incidents |
-| `/app/settings?tab=notifications` | Settings (5 tabs) |
-| `/status/atlas-labs` | Public status page |
+| `/app/settings?tab=notifications` | Settings (notifications, integrations, team, API keys, billing) |
+| `/join/[token]` | Accept a team invitation |
+| `/status/[slug]` | Public status page |
 
 ## Where everything lives
 
@@ -106,6 +109,8 @@ npm start          # serve the build
 - Seed the demo workspace in `stackpulse_backend` with `npm run seed`, then sign in with the credentials above.
 - `⌘K` / `Ctrl+K` opens the command palette inside the app.
 - The theme toggle supports dark and light and is persisted by `next-themes`.
+- Workspace data refreshes from the API every 30 seconds while the tab is visible.
+- Live routes include the dashboard, projects, monitors, monitor detail, incidents, settings, team, billing, status page and invite acceptance.
 
 ## Repository setup
 
@@ -116,6 +121,7 @@ This repository is intentionally separate from the API so each app can install, 
 - Package name: `stackpulse-frontend`
 - Remote: `https://github.com/rehat2007/stackpulse_frontend.git`
 - CI: `.github/workflows/ci.yml`
+- Deployment: `docs/DEPLOYMENT.md` (Vercel or standalone Docker)
 - Shared build blueprint: `docs/PROJECT_BLUEPRINT.md`
 - API contract changes must be coordinated with `stackpulse_backend`.
 
