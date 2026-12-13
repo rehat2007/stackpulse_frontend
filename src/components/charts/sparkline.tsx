@@ -14,12 +14,15 @@ export function Sparkline({
   className
 }: SparklineProps) {
   const width = 128;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  // Seeded workspaces have no check history until the worker runs; render a
+  // calm flat line instead of crashing on an empty series.
+  const data = values.length ? values : [0, 0];
+  const min = Math.min(...data);
+  const max = Math.max(...data);
   const span = max - min || 1;
   const pad = 3;
-  const points = values.map((value, index) => ({
-    x: (index / Math.max(1, values.length - 1)) * width,
+  const points = data.map((value, index) => ({
+    x: (index / Math.max(1, data.length - 1)) * width,
     y: pad + (1 - (value - min) / span) * (height - pad * 2)
   }));
 
