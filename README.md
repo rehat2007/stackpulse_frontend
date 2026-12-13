@@ -102,7 +102,8 @@ npm start          # serve the build
 ## Demo notes
 
 - Login is prefilled with `alex@atlas.dev` / `stackpulse-demo` and redirects to `/app`.
-- All data on the app pages is mock data until `NEXT_PUBLIC_USE_MOCK=false`.
+- App pages require the live Express API and a seeded MongoDB workspace. The marketing site and login screen still render without it.
+- Seed the demo workspace in `stackpulse_backend` with `npm run seed`, then sign in with the credentials above.
 - `⌘K` / `Ctrl+K` opens the command palette inside the app.
 - The theme toggle supports dark and light and is persisted by `next-themes`.
 
