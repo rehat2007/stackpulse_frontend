@@ -1,3 +1,5 @@
+import { demoApi, demoEnabled } from "@/lib/demo-api";
+
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
 
@@ -49,6 +51,10 @@ export async function apiFetch<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
+  if (demoEnabled) {
+    return demoApi(init.method ?? "GET", path) as T;
+  }
+
   let response = await request(path, init);
 
   const isAuthEndpoint =

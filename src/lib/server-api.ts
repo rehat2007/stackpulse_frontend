@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { ApiSession } from "@/lib/api-types";
+import { demoApi, demoEnabled } from "@/lib/demo-api";
 
 const API_URL =
   process.env.API_INTERNAL_URL ??
@@ -28,6 +29,10 @@ export async function serverApi<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
+  if (demoEnabled) {
+    return demoApi(init.method ?? "GET", path) as T;
+  }
+
   const store = await cookies();
   const cookieHeader = store
     .getAll()

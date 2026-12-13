@@ -1,3 +1,5 @@
+"use client";
+
 import { ChevronDown, Clock } from "lucide-react";
 import Link from "next/link";
 import type { Incident } from "@/lib/mock-data";

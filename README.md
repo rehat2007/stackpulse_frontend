@@ -29,6 +29,16 @@ API_INTERNAL_URL=http://localhost:4000/api/v1
 NEXT_PUBLIC_USE_MOCK=false
 ```
 
+## Preview without a database
+
+To inspect the UI before MongoDB is configured, enable preview mode in `.env.local`:
+
+```bash
+NEXT_PUBLIC_DEMO_MODE=true
+```
+
+Restart `npm run dev`. Every route then renders seeded demo data and login accepts the demo credentials. Mutations are acknowledged but **not persisted**; set the flag back to `false` when the Express API and MongoDB are running.
+
 ## Routes
 
 | Route | Page |
