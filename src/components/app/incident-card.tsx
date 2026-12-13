@@ -4,7 +4,13 @@ import type { Incident } from "@/lib/mock-data";
 import { fmt } from "@/lib/format";
 import { SeverityTag, StatusPill } from "@/components/ui/pill";
 
-export function IncidentCard({ incident }: { incident: Incident }) {
+export function IncidentCard({
+  incident,
+  onResolve
+}: {
+  incident: Incident;
+  onResolve?: (incident: Incident) => void;
+}) {
   const ongoing = incident.status === "ongoing";
 
   return (
@@ -73,6 +79,7 @@ export function IncidentCard({ incident }: { incident: Incident }) {
             <div className="mt-3 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
+                onClick={() => onResolve?.(incident)}
                 className="inline-flex h-[30px] items-center rounded-[7px] bg-mint px-2.5 text-[11.5px] font-semibold text-btn-ink"
               >
                 Mark resolved

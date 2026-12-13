@@ -18,7 +18,16 @@ npm run dev
 
 Open <http://localhost:3000>.
 
-The app renders **seeded mock data** by default (`NEXT_PUBLIC_USE_MOCK=true`), so it runs with no backend, database or API keys.
+The app now runs against the **live Express API** and needs the companion backend plus MongoDB. Server Components forward the httpOnly session cookies to `API_INTERNAL_URL`; browser mutations go to `NEXT_PUBLIC_API_URL` with credentials. Mock data remains in `lib/mock-data.ts` as the seed/reference fixture, not the default data source.
+
+`.env.local`:
+
+```bash
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+API_INTERNAL_URL=http://localhost:4000/api/v1
+NEXT_PUBLIC_USE_MOCK=false
+```
 
 ## Routes
 
@@ -66,17 +75,12 @@ src/
 
 ## Connect the API
 
-1. Start the companion `stackpulse_backend` repository (see its README).
-2. In `.env.local`:
+1. Start the companion `stackpulse_backend` repository (see its README) and seed MongoDB.
+2. Copy `.env.local.example` to `.env.local`.
+3. Start the app. Authentication is real: login/register call `/auth/login` and `/auth/register`, the API sets `sp_at` / `sp_rt` httpOnly cookies, and the app layout forwards those cookies to `API_INTERNAL_URL`.
+4. Browser mutations use `apiFetch` with `credentials: "include"` and one silent refresh on `401`. Server Components use `serverApi` in `lib/server-api.ts`.
 
-```bash
-NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
-NEXT_PUBLIC_USE_MOCK=false
-```
-
-3. Replace the mock imports in pages with `apiFetch` calls. The API returns `{ data }` envelopes; `apiFetch` unwraps them.
-
-Server components should forward cookies to the API (the login flow uses httpOnly cookies). See `lib/api.ts` and the blueprint, Phase 4.
+The app pages now read the live API: `/stats`, `/stats/series`, `/projects`, `/monitors`, `/incidents`, `/notifications` and `/status-pages/:slug`.
 
 ## Motion
 

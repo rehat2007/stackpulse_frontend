@@ -21,7 +21,8 @@ import { PageHead } from "@/components/app/page-head";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input, Select, Switch } from "@/components/ui/input";
-import { MEMBERS, RECIPIENTS, USER } from "@/lib/mock-data";
+import { MEMBERS, RECIPIENTS } from "@/lib/mock-data";
+import { getSession } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -45,6 +46,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const params = await searchParams;
+  const session = await getSession();
   const tab: Tab = TABS.some((item) => item.key === params.tab)
     ? (params.tab as Tab)
     : "notifications";
@@ -57,7 +59,10 @@ export default async function SettingsPage({
         sub={
           <>
             Alerts, integrations and access for{" "}
-            <strong className="font-medium text-muted">{USER.workspace}</strong>.
+            <strong className="font-medium text-muted">
+              {session?.workspace.name ?? "your workspace"}
+            </strong>
+            .
           </>
         }
         actions={
