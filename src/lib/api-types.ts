@@ -141,6 +141,36 @@ export type ApiSeriesPoint = {
   v: number;
 };
 
+export type ApiCheck = {
+  _id?: string;
+  checkedAt: string;
+  ok: boolean;
+  statusCode: number;
+  latencyMs: number;
+  region: string;
+  error?: { code?: string | null; message?: string | null } | null;
+};
+
+export type ApiDailyStat = {
+  day: string;
+  uptimePct?: number;
+  status: "up" | "degraded" | "down" | "paused";
+};
+
+export type ApiProjectDetail = {
+  project: ApiProject;
+  monitors: ApiMonitor[];
+  incidents: ApiIncident[];
+};
+
+export type ApiMonitorDetail = {
+  monitor: ApiMonitor;
+  project: ApiProject;
+  checks: ApiCheck[];
+  dailyStats: ApiDailyStat[];
+  incidents: ApiIncident[];
+};
+
 export type ApiStatusPage = {
   page: {
     slug: string;
