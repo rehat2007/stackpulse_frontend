@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import { PageHead } from "@/components/app/page-head";
 import { buttonVariants } from "@/components/ui/button";
+import { BillingSettings } from "@/components/app/billing-settings";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input, Select, Switch } from "@/components/ui/input";
 import { MEMBERS, RECIPIENTS } from "@/lib/mock-data";
@@ -100,7 +101,7 @@ export default async function SettingsPage({
       {tab === "integrations" ? <IntegrationsPanel /> : null}
       {tab === "team" ? <TeamPanel /> : null}
       {tab === "keys" ? <KeysPanel /> : null}
-      {tab === "billing" ? <BillingPanel /> : null}
+      {tab === "billing" ? <BillingSettings /> : null}
     </>
   );
 }
@@ -186,7 +187,7 @@ function NotificationsPanel() {
                     : index === 1
                       ? "On-call rotation"
                       : "Engineer"}{" "}
-                  · verified
+                  Â· verified
                 </span>
               </div>
               <span className="rounded-[5px] bg-up/10 px-1.5 py-0.5 text-[10px] text-up">
@@ -220,7 +221,7 @@ function NotificationsPanel() {
 
         <SettingsCard
           title="Quiet hours & escalation"
-          sub="Reduce noise outside working hours — critical incidents still page on-call."
+          sub="Reduce noise outside working hours â€” critical incidents still page on-call."
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Quiet hours start" htmlFor="quiet-from">
@@ -260,7 +261,7 @@ function NotificationsPanel() {
           </CardHeader>
           <div className="p-4">
             <p className="text-[11px] leading-relaxed text-dim">
-              We’ll deliver a sample incident email to every recipient so you can
+              Weâ€™ll deliver a sample incident email to every recipient so you can
               verify deliverability.
             </p>
             <button
@@ -284,9 +285,9 @@ function NotificationsPanel() {
           </CardHeader>
           <div className="px-4 pb-3">
             {[
-              ["Incident email delivered", "oncall@atlas.dev · 18m ago"],
-              ["Recovery email delivered", "alex@atlas.dev · 3h ago"],
-              ["SSL warning delivered", "priya@atlas.dev · 1d ago"]
+              ["Incident email delivered", "oncall@atlas.dev Â· 18m ago"],
+              ["Recovery email delivered", "alex@atlas.dev Â· 3h ago"],
+              ["SSL warning delivered", "priya@atlas.dev Â· 1d ago"]
             ].map(([title, meta], index) => (
               <div
                 key={title}
@@ -313,8 +314,8 @@ function NotificationsPanel() {
 
 function IntegrationsPanel() {
   const channels = [
-    { name: "Slack", detail: "#atlas-alerts · all incidents and recoveries", state: "Connected", icon: MessageSquare },
-    { name: "Webhook", detail: "https://hooks.atlas.dev/ops · signed with HMAC", state: "Connected", icon: Link2 },
+    { name: "Slack", detail: "#atlas-alerts Â· all incidents and recoveries", state: "Connected", icon: MessageSquare },
+    { name: "Webhook", detail: "https://hooks.atlas.dev/ops Â· signed with HMAC", state: "Connected", icon: Link2 },
     { name: "Discord", detail: "Send a message to a channel when a monitor fails", state: "Connect", icon: Headphones },
     { name: "PagerDuty", detail: "Create incidents in your on-call schedule", state: "Connect", icon: Bell },
     { name: "Microsoft Teams", detail: "Adaptive cards in a Teams channel", state: "Coming soon", icon: Users }
@@ -379,7 +380,7 @@ function IntegrationsPanel() {
               <Input
                 id="webhook-secret"
                 readOnly
-                defaultValue="whsec_9f2c••••••••••••••••3ab1"
+                defaultValue="whsec_9f2câ€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢3ab1"
                 className="pr-14 font-mono text-[11px]"
               />
               <button
@@ -409,7 +410,7 @@ function IntegrationsPanel() {
           </CardHeader>
           <div className="px-4 pb-3">
             {[
-              ["Events sent · 30d", "1,284"],
+              ["Events sent Â· 30d", "1,284"],
               ["Failed deliveries", "2"],
               ["Last delivery", "18m ago"],
               ["Retry policy", "3 attempts"]
@@ -444,7 +445,7 @@ function IntegrationsPanel() {
               "mt-3"
             )}
           >
-            Read the guide ↗
+            Read the guide â†—
           </button>
         </Card>
       </div>
@@ -479,7 +480,7 @@ function TeamPanel() {
                   ) : null}
                 </strong>
                 <span className="block text-[11px] text-dim">
-                  {member.email} · {member.last}
+                  {member.email} Â· {member.last}
                 </span>
               </div>
               <span className="rounded border border-line bg-panel-2 px-1.5 py-0.5 text-[10px] text-muted">
@@ -593,7 +594,7 @@ function TeamPanel() {
                 jamie@atlas.dev
               </strong>
               <span className="block text-[10px] text-dim">
-                Invited 2 days ago · Engineer
+                Invited 2 days ago Â· Engineer
               </span>
             </span>
             <button type="button" className="text-[11px] text-muted hover:text-ink">
@@ -624,8 +625,8 @@ function KeysPanel() {
             </button>
           </div>
           {[
-            ["Production · read + write", "sp_live_7f91", "4c2a", "used 2h ago"],
-            ["CI · read only", "sp_live_3b07", "9e18", "used 1d ago"]
+            ["Production Â· read + write", "sp_live_7f91", "4c2a", "used 2h ago"],
+            ["CI Â· read only", "sp_live_3b07", "9e18", "used 1d ago"]
           ].map(([name, prefix, suffix, used]) => (
             <div
               key={name}
@@ -635,7 +636,7 @@ function KeysPanel() {
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-medium">{name}</div>
                 <code className="font-mono text-[11px] text-muted">
-                  {prefix}••••••••{suffix}
+                  {prefix}â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢{suffix}
                 </code>
               </div>
               <span className="text-[10.5px] text-dim">{used}</span>
@@ -668,7 +669,7 @@ function KeysPanel() {
               Copy example
             </button>
             <span className="text-[10.5px] text-dim">
-              Rate limit: 120 req/min · API reference
+              Rate limit: 120 req/min Â· API reference
             </span>
           </div>
         </SettingsCard>
@@ -684,7 +685,7 @@ function KeysPanel() {
           </CardHeader>
           <div className="p-4">
             <div className="flex items-baseline justify-between text-[11.5px] text-muted">
-              <span>Requests · this month</span>
+              <span>Requests Â· this month</span>
               <strong className="font-mono text-xs text-ink">18,402</strong>
             </div>
             <div className="my-2 h-1 overflow-hidden rounded-full bg-panel-3">
@@ -725,163 +726,3 @@ function KeysPanel() {
   );
 }
 
-function BillingPanel() {
-  return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="flex flex-col gap-4">
-        <SettingsCard
-          title="Pro plan"
-          sub="Billed monthly · renews on Dec 28, 2026"
-        >
-          <span className="mb-3 inline-flex items-center gap-1.5 rounded-[5px] bg-up/10 px-2 py-0.5 text-[10.5px] text-up">
-            <i className="size-1.5 rounded-full bg-current" /> Active
-          </span>
-          <div className="mb-4 flex items-baseline gap-1">
-            <span className="text-[32px] font-semibold tracking-[-0.04em]">$29</span>
-            <span className="text-[11px] text-dim">/ month</span>
-          </div>
-          <div className="flex items-baseline justify-between text-[11.5px] text-muted">
-            <span>Health checks used</span>
-            <strong className="font-mono text-xs text-ink">1.24M / 2M</strong>
-          </div>
-          <div className="my-2 h-1.5 overflow-hidden rounded-full bg-panel-3">
-            <span className="block h-full w-[62%] rounded-full bg-[linear-gradient(90deg,var(--sp-mint),color-mix(in_srgb,var(--sp-mint)_50%,var(--sp-blue)))]" />
-          </div>
-          <p className="text-[10.5px] text-dim">
-            Resets Dec 28 · extra checks are $0.80 per 100k.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link
-              href="/app/settings?tab=billing"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Change plan
-            </Link>
-            <button
-              type="button"
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-            >
-              Manage payment method
-            </button>
-          </div>
-        </SettingsCard>
-
-        <SettingsCard title="Payment method" sub="Used for the monthly subscription.">
-          <div className="flex items-center gap-3 rounded-[10px] border border-line bg-panel-2 p-3.5">
-            <span className="grid size-[34px] place-items-center rounded-[9px] border border-line bg-panel-3 text-muted">
-              <CreditCard className="size-[17px]" />
-            </span>
-            <span className="flex-1">
-              <strong className="block text-[12.5px] font-medium">
-                Visa ending in 4242
-              </strong>
-              <span className="block text-[11px] text-dim">
-                Expires 08 / 2029 · Alex Rivera
-              </span>
-            </span>
-            <button type="button" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              Update
-            </button>
-          </div>
-        </SettingsCard>
-
-        <Card className="overflow-hidden">
-          <CardHeader className="py-3.5">
-            <h2 className="text-[13px] font-semibold">Invoices</h2>
-            <button type="button" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              Export all
-            </button>
-          </CardHeader>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[12.5px]">
-              <thead>
-                <tr className="border-b border-line text-[10px] uppercase tracking-[0.08em] text-dim">
-                  <th className="px-4 py-2.5 font-semibold">Invoice</th>
-                  <th className="px-4 py-2.5 font-semibold">Date</th>
-                  <th className="px-4 py-2.5 font-semibold">Amount</th>
-                  <th className="px-4 py-2.5 font-semibold">Status</th>
-                  <th className="px-4 py-2.5" />
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  ["INV-2026-1128", "Nov 28, 2026"],
-                  ["INV-2026-1028", "Oct 28, 2026"],
-                  ["INV-2026-0928", "Sep 28, 2026"]
-                ].map(([invoice, date]) => (
-                  <tr key={invoice} className="border-b border-line/70 last:border-b-0">
-                    <td className="px-4 py-3 font-mono text-[11px]">{invoice}</td>
-                    <td className="px-4 py-3 text-muted">{date}</td>
-                    <td className="px-4 py-3 font-mono text-[11px]">$29.00</td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-[5px] bg-up/10 px-2 py-0.5 text-[10px] text-up">
-                        Paid
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        aria-label={`Download ${invoice}`}
-                        className="grid size-7 place-items-center rounded-md text-muted hover:bg-panel-2"
-                      >
-                        <Download className="size-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <Card>
-          <CardHeader className="py-3.5">
-            <h2 className="text-[13px] font-semibold">Plan includes</h2>
-          </CardHeader>
-          <div className="p-4">
-            <ul className="flex flex-col gap-2 text-[11.5px] text-muted">
-              {[
-                "25 monitors · 2M checks / month",
-                "30-second check intervals",
-                "Email, Slack, Discord & webhook alerts",
-                "Public status page with custom domain",
-                "90-day check history",
-                "5 team seats"
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-3 shrink-0 text-mint" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "mt-3 w-full"
-              )}
-            >
-              Compare plans
-            </button>
-          </div>
-        </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold">
-            <Mail className="size-3.5 text-mint" />
-            Billing contact
-          </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-dim">
-            alex@atlas.dev
-            <br />
-            Invoices are emailed on the 28th.
-          </p>
-          <button type="button" className="mt-2 text-[11px] text-muted hover:text-ink">
-            Update contact
-          </button>
-        </Card>
-      </div>
-    </div>
-  );
-}
