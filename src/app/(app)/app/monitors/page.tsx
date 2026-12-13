@@ -77,7 +77,10 @@ export default function MonitorsPage() {
       setSummary(adaptStats(statsData));
       setForm((current) => ({
         ...current,
-        projectId: current.projectId || adaptedProjects[0]?.id || ""
+        projectId:
+          current.projectId ||
+          (initialProject !== "all" ? initialProject : adaptedProjects[0]?.id) ||
+          ""
       }));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not load monitors");
@@ -415,9 +418,12 @@ export default function MonitorsPage() {
                       <div className="flex items-center gap-2.5">
                         <ProjectDot color={project.color} />
                         <div className="min-w-0">
-                          <span className="block truncate font-medium">
+                          <Link
+                            href={`/app/monitors/${monitor.id}`}
+                            className="block truncate font-medium hover:text-mint"
+                          >
                             {monitor.name}
-                          </span>
+                          </Link>
                           <span className="block max-w-[240px] truncate font-mono text-[10px] text-dim">
                             {monitor.url.replace(/^https?:\/\//, "")}
                           </span>
@@ -505,10 +511,13 @@ export default function MonitorsPage() {
                 className="border-t border-line px-3.5 py-3 first:border-t-0"
               >
                 <div className="flex items-center justify-between gap-2.5">
-                  <span className="flex items-center gap-2 text-[12.5px] font-medium">
+                  <Link
+                    href={`/app/monitors/${monitor.id}`}
+                    className="flex items-center gap-2 text-[12.5px] font-medium hover:text-mint"
+                  >
                     <ProjectDot color={project.color} />
                     {monitor.name}
-                  </span>
+                  </Link>
                   <StatusPill status={monitor.status} />
                 </div>
                 <div className="mt-0.5 truncate font-mono text-[10px] text-dim">

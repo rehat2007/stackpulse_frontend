@@ -26,7 +26,7 @@ export function MonitorRow({ monitor }: { monitor: Monitor }) {
             }`}
           />
           <Link
-            href="/app/monitors"
+            href={`/app/monitors/${monitor.id}`}
             className="truncate hover:text-mint"
           >
             {monitor.name}
@@ -49,7 +49,7 @@ export function MonitorRow({ monitor }: { monitor: Monitor }) {
         <StatusPill status={monitor.status} />
       </div>
       <Link
-        href="/app/monitors"
+        href={`/app/monitors/${monitor.id}`}
         aria-label={`Open ${monitor.name}`}
         className="text-dim hover:text-ink"
       >

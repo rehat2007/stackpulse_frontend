@@ -317,7 +317,7 @@ export default function ProjectsPage() {
                     </span>
                     <div className="min-w-0">
                       <Link
-                        href={`/app/monitors?project=${project.id}`}
+                        href={`/app/projects/${project.id}`}
                         className="block truncate text-[13.5px] font-semibold tracking-[-0.01em] hover:text-mint"
                       >
                         {project.name}
@@ -336,14 +336,14 @@ export default function ProjectsPage() {
                     </summary>
                     <div className="absolute right-0 top-[calc(100%+6px)] z-20 w-[200px] rounded-xl border border-line-2 bg-panel p-1.5 shadow-float">
                       <Link
-                        href={`/app/monitors?project=${project.id}`}
+                        href={`/app/projects/${project.id}`}
                         className="flex items-center gap-2 rounded-[7px] px-2.5 py-2 text-xs text-muted hover:bg-panel-2 hover:text-ink"
                       >
                         <ArrowUpRight className="size-3.5 text-dim" />
-                        Open monitors
+                        Open project
                       </Link>
                       <Link
-                        href="/app/settings"
+                        href={`/app/projects/${project.id}#settings`}
                         className="flex items-center gap-2 rounded-[7px] px-2.5 py-2 text-xs text-muted hover:bg-panel-2 hover:text-ink"
                       >
                         <Settings className="size-3.5 text-dim" />
