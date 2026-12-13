@@ -1,7 +1,7 @@
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
 
-export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
+export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
 
 export class ApiError extends Error {
   constructor(
@@ -15,23 +15,52 @@ export class ApiError extends Error {
   }
 }
 
+function request(path: string, init: RequestInit) {
+  return fetch(`${API_URL}${path}`, {
+    ...init,
+    credentials: "include",
+    cache: "no-store",
+    headers: {
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...init.headers
+    }
+  });
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+
+async function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = request("/auth/refresh", { method: "POST" })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 /**
- * Browser fetch wrapper. Server components should use a cookie-forwarding
- * helper (see README Phase 4) or call the API through a route handler.
+ * Browser fetch wrapper for the Express API. Cookies are sent on every
+ * request; a 401 triggers one silent refresh and retry.
  */
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    credentials: "include",
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-      ...init.headers
-    }
-  });
+  let response = await request(path, init);
+
+  const isAuthEndpoint =
+    path.startsWith("/auth/login") ||
+    path.startsWith("/auth/register") ||
+    path.startsWith("/auth/refresh") ||
+    path.startsWith("/auth/logout");
+
+  if (response.status === 401 && !isAuthEndpoint) {
+    const refreshed = await refreshSession();
+    if (refreshed) response = await request(path, init);
+  }
 
   const payload = await response.json().catch(() => null);
 
@@ -46,3 +75,18 @@ export async function apiFetch<T>(
 
   return (payload?.data ?? payload) as T;
 }
+
+export const api = {
+  get: <T>(path: string) => apiFetch<T>(path),
+  post: <T>(path: string, body?: unknown) =>
+    apiFetch<T>(path, {
+      method: "POST",
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }),
+  patch: <T>(path: string, body?: unknown) =>
+    apiFetch<T>(path, {
+      method: "PATCH",
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }),
+  delete: <T>(path: string) => apiFetch<T>(path, { method: "DELETE" })
+};

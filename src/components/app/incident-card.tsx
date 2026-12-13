@@ -1,16 +1,10 @@
 import { ChevronDown, Clock } from "lucide-react";
 import Link from "next/link";
-import {
-  findMonitor,
-  findProject,
-  type Incident
-} from "@/lib/mock-data";
+import type { Incident } from "@/lib/mock-data";
 import { fmt } from "@/lib/format";
 import { SeverityTag, StatusPill } from "@/components/ui/pill";
 
 export function IncidentCard({ incident }: { incident: Incident }) {
-  const project = findProject(incident.projectId);
-  const monitor = findMonitor(incident.monitorId);
   const ongoing = incident.status === "ongoing";
 
   return (
@@ -25,9 +19,9 @@ export function IncidentCard({ incident }: { incident: Incident }) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-dim">
               <StatusPill status={incident.status} />
-              <span>{project?.name}</span>
+              <span>{incident.projectName ?? "Project"}</span>
               <span>/</span>
-              <span>{monitor?.name}</span>
+              <span>{incident.monitorName ?? "Monitor"}</span>
             </div>
             <h3 className="mt-1 text-sm font-semibold tracking-[-0.01em]">
               {incident.title}

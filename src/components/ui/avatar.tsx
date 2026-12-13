@@ -8,20 +8,31 @@ const SIZES = {
   lg: "size-[34px] text-[11px]"
 };
 
+const TONES: Record<string, string> = {
+  mint: "border-mint/20 text-mint bg-[linear-gradient(140deg,color-mix(in_srgb,var(--sp-mint)_26%,var(--sp-panel-2)),color-mix(in_srgb,var(--sp-blue)_22%,var(--sp-panel-2)))]",
+  blue: "border-blue/20 text-blue bg-[linear-gradient(140deg,color-mix(in_srgb,var(--sp-blue)_26%,var(--sp-panel-2)),color-mix(in_srgb,var(--sp-violet)_22%,var(--sp-panel-2)))]",
+  violet:
+    "border-violet/20 text-violet bg-[linear-gradient(140deg,color-mix(in_srgb,var(--sp-violet)_26%,var(--sp-panel-2)),color-mix(in_srgb,var(--sp-blue)_22%,var(--sp-panel-2)))]",
+  amber:
+    "border-amber/20 text-amber bg-[linear-gradient(140deg,color-mix(in_srgb,var(--sp-amber)_26%,var(--sp-panel-2)),color-mix(in_srgb,var(--sp-down)_18%,var(--sp-panel-2)))]"
+};
+
 export function Avatar({
   name,
   size = "md",
+  color = "blue",
   className
 }: {
   name: string;
   size?: keyof typeof SIZES;
+  color?: string;
   className?: string;
 }) {
   return (
     <span
       className={cn(
-        "inline-grid shrink-0 place-items-center rounded-full border border-blue/20 font-semibold tracking-[0.01em] text-blue",
-        "bg-[linear-gradient(140deg,color-mix(in_srgb,var(--sp-blue)_26%,var(--sp-panel-2)),color-mix(in_srgb,var(--sp-violet)_22%,var(--sp-panel-2)))]",
+        "inline-grid shrink-0 place-items-center rounded-full border font-semibold tracking-[0.01em]",
+        TONES[color] ?? TONES.blue,
         SIZES[size],
         className
       )}

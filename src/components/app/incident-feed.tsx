@@ -5,18 +5,17 @@ import {
   TrendingUp
 } from "lucide-react";
 import Link from "next/link";
-import { findProject, incidentsSorted } from "@/lib/mock-data";
+import type { Incident } from "@/lib/mock-data";
 import { fmt } from "@/lib/format";
 import { StatusPill } from "@/components/ui/pill";
 import { cn } from "@/lib/utils";
 
-export function IncidentFeed() {
-  const incidents = incidentsSorted().slice(0, 3);
+export function IncidentFeed({ incidents }: { incidents: Incident[] }) {
+  const visible = incidents.slice(0, 3);
 
   return (
     <div>
-      {incidents.map((incident) => {
-        const project = findProject(incident.projectId);
+      {visible.map((incident) => {
         const ongoing = incident.status === "ongoing";
         const Icon = ongoing
           ? incident.severity === "critical"
@@ -45,7 +44,7 @@ export function IncidentFeed() {
                 {incident.title}
               </strong>
               <span className="mt-0.5 block text-[10.5px] text-dim">
-                {project?.name} · {ongoing ? "ongoing" : "resolved"} ·{" "}
+                {incident.projectName ?? "Project"} · {ongoing ? "ongoing" : "resolved"} ·{" "}
                 {ongoing
                   ? fmt.since(incident.startedAt)
                   : fmt.duration(incident.durationMin)}

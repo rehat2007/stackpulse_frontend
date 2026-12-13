@@ -2,11 +2,11 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { UptimeBars } from "@/components/charts/uptime-bars";
 import { StatusPill } from "@/components/ui/pill";
-import { findProject, type Monitor } from "@/lib/mock-data";
+import type { Monitor } from "@/lib/mock-data";
 import { fmt } from "@/lib/format";
 
 export function MonitorRow({ monitor }: { monitor: Monitor }) {
-  const project = findProject(monitor.projectId)!;
+  const projectColor = monitor.projectColor ?? "mint";
 
   return (
     <div className="flex items-center gap-3 border-t border-line px-5 py-[13px] transition first:border-t-0 hover:bg-panel-2/55">
@@ -14,13 +14,13 @@ export function MonitorRow({ monitor }: { monitor: Monitor }) {
         <div className="flex items-center gap-2 text-[12.5px] font-medium">
           <span
             className={`size-1.5 rounded-[2px] ${
-              project.color === "mint"
+              projectColor === "mint"
                 ? "bg-mint"
-                : project.color === "blue"
+                : projectColor === "blue"
                   ? "bg-blue"
-                  : project.color === "violet"
+                  : projectColor === "violet"
                     ? "bg-violet"
-                    : project.color === "amber"
+                    : projectColor === "amber"
                       ? "bg-amber"
                       : "bg-paused"
             }`}

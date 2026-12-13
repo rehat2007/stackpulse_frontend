@@ -19,7 +19,7 @@ export function UptimeBars({
   className?: string;
   compact?: boolean;
 }) {
-  const data = uptimeDays(monitor, days);
+  const data = monitor.days?.length ? monitor.days.slice(-days) : uptimeDays(monitor, days);
 
   return (
     <div

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Logo } from "@/components/ui/logo";
+import { ApiError, apiFetch } from "@/lib/api";
 
 type Mode = "signin" | "signup";
 
@@ -37,13 +38,34 @@ export function AuthForm({ defaultEmail = "" }: { defaultEmail?: string }) {
 
   const copy = COPY[mode];
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
+
     setLoading(true);
-    window.setTimeout(() => {
+    try {
+      if (mode === "signin") {
+        await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password })
+        });
+      } else {
+        await apiFetch("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ name, email, password })
+        });
+      }
+      toast.success(mode === "signin" ? "Welcome back" : "Workspace created");
       router.push("/app");
-    }, 700);
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "We couldn't sign you in. Please try again."
+      );
+      setLoading(false);
+    }
   }
 
   return (
@@ -91,10 +113,9 @@ export function AuthForm({ defaultEmail = "" }: { defaultEmail?: string }) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => {
-            toast("GitHub OAuth is wired in the API boilerplate.");
-            window.setTimeout(() => router.push("/app"), 500);
-          }}
+          onClick={() =>
+            toast.error("GitHub OAuth is not enabled in this deployment.")
+          }
         >
           <Code2 className="size-4" />
           GitHub
@@ -159,7 +180,7 @@ export function AuthForm({ defaultEmail = "" }: { defaultEmail?: string }) {
             </span>
           }
           htmlFor="auth-password"
-          hint={mode === "signup" ? "Min. 6 characters" : undefined}
+          hint={mode === "signup" ? "Min. 8 characters" : undefined}
         >
           <span className="relative block">
             <Input
@@ -169,7 +190,7 @@ export function AuthForm({ defaultEmail = "" }: { defaultEmail?: string }) {
               onChange={(event) => setPassword(event.target.value)}
               placeholder="••••••••••••"
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              minLength={6}
+              minLength={8}
               required
               className="pr-10"
             />
@@ -226,14 +247,19 @@ export function AuthForm({ defaultEmail = "" }: { defaultEmail?: string }) {
       </p>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-dashed border-line-2 bg-panel/50 px-3 py-2.5 text-[10.5px] text-dim">
-        <span>Just exploring? No account needed.</span>
-        <Link
-          href="/app"
+        <span>Just exploring? Use the seeded demo account.</span>
+        <button
+          type="button"
+          onClick={() => {
+            setMode("signin");
+            setEmail("alex@atlas.dev");
+            setPassword("stackpulse-demo");
+          }}
           className="inline-flex items-center gap-1 font-medium text-mint"
         >
-          Open demo workspace
+          Fill demo credentials
           <ArrowRight className="size-3" />
-        </Link>
+        </button>
       </div>
 
       <p className="mt-5 text-center text-[9.5px] leading-relaxed text-dim">

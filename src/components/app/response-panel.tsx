@@ -3,20 +3,26 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { ResponseChart } from "@/components/charts/response-chart";
-import {
-  aggregateSeries,
-  MONITORS,
-  stats,
-  type Range
-} from "@/lib/mock-data";
+import type { Range, SeriesPoint } from "@/lib/mock-data";
 import { fmt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const RANGES: Range[] = ["24h", "7d", "30d"];
 
-export function ResponsePanel() {
+export function ResponsePanel({
+  series,
+  avgResponse,
+  p95,
+  checksToday,
+  activeMonitors
+}: {
+  series: Record<Range, SeriesPoint[]>;
+  avgResponse: number;
+  p95: number;
+  checksToday: number;
+  activeMonitors: number;
+}) {
   const [range, setRange] = useState<Range>("24h");
-  const summary = stats();
 
   return (
     <section className="card">
@@ -26,7 +32,8 @@ export function ResponsePanel() {
             Response time
           </h2>
           <p className="mt-0.5 text-[11.5px] text-dim">
-            Median across 11 active monitors · {range}
+            Median across {activeMonitors} active monitor
+            {activeMonitors === 1 ? "" : "s"} · {range}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -64,7 +71,7 @@ export function ResponsePanel() {
       </div>
       <div className="px-2 pb-1.5 pl-1.5 pt-2.5">
         <ResponseChart
-          data={aggregateSeries(range)}
+          data={series[range] ?? []}
           height={246}
           threshold={1000}
           thresholdLabel="Alert · 1s"
@@ -74,9 +81,8 @@ export function ResponsePanel() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line px-5 py-3 text-[11.5px] text-dim">
         <span>
-          p50 {summary.avgResponse} ms · p95{" "}
-          {fmt.ms(Math.max(...MONITORS.map((monitor) => monitor.p95)))} ·{" "}
-          {fmt.int(summary.checksToday)} checks today
+          p50 {avgResponse} ms · p95 {fmt.ms(p95)} · {fmt.int(checksToday)} checks
+          today
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="text-deg">— —</span> alert threshold

@@ -11,6 +11,14 @@ export interface Project {
   env: "production" | "staging";
   color: ProjectColor;
   desc: string;
+  stats?: {
+    monitors: number;
+    down: number;
+    degraded: number;
+    uptime: number;
+    avg: number;
+    openIncidents: number;
+  };
 }
 
 export interface Monitor {
@@ -28,6 +36,11 @@ export interface Monitor {
   ssl: number;
   region: string;
   createdAt: string;
+  projectName?: string;
+  projectColor?: ProjectColor;
+  lastCheckAt?: string | null;
+  days?: UptimeDay[];
+  spark?: number[];
 }
 
 export interface IncidentUpdate {
@@ -48,11 +61,14 @@ export interface Incident {
   durationMin: number | null;
   cause: string;
   updates: IncidentUpdate[];
+  projectName?: string;
+  projectColor?: ProjectColor;
+  monitorName?: string;
 }
 
 export interface AppNotification {
   id: string;
-  type: "down" | "recovered" | "ssl" | "degraded";
+  type: "down" | "recovered" | "ssl" | "degraded" | "billing";
   title: string;
   body: string;
   at: string;

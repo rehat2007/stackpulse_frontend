@@ -15,13 +15,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import {
-  MONITORS,
-  NOTIFICATIONS,
-  PROJECTS,
-  stats,
-  USER
-} from "@/lib/mock-data";
+import { useSession } from "@/components/app/session-provider";
+import { apiFetch } from "@/lib/api";
+import type { ApiMonitor, ApiProject } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 const PAGE_CRUMBS: Record<string, [string, string]> = {
@@ -42,13 +38,17 @@ interface PaletteItem {
 export function Topbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { session, notifications } = useSession();
+  const { user, workspace, usage } = session;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const summary = stats();
+  const [projects, setProjects] = useState<ApiProject[]>([]);
+  const [monitors, setMonitors] = useState<ApiMonitor[]>([]);
 
   const crumbs = PAGE_CRUMBS[pathname] ?? ["Workspace", "Overview"];
+  const statusHref = `/status/${workspace.slug}`;
 
   const items = useMemo<PaletteItem[]>(
     () => [
@@ -57,21 +57,21 @@ export function Topbar() {
       { label: "Monitors", href: "/app/monitors", group: "Pages" },
       { label: "Incidents", href: "/app/incidents", group: "Pages" },
       { label: "Settings", href: "/app/settings", group: "Pages" },
-      { label: "Status page", href: "/status/atlas-labs", group: "Pages" },
-      ...PROJECTS.map((project) => ({
+      { label: "Status page", href: statusHref, group: "Pages" },
+      ...projects.map((project) => ({
         label: project.name,
-        href: `/app/projects`,
+        href: "/app/projects",
         group: "Projects",
-        meta: project.env
+        meta: project.environment
       })),
-      ...MONITORS.map((monitor) => ({
+      ...monitors.map((monitor) => ({
         label: monitor.name,
-        href: `/app/monitors`,
+        href: "/app/monitors",
         group: "Monitors",
         meta: monitor.url.replace(/^https?:\/\//, "")
       }))
     ],
-    []
+    [projects, monitors, statusHref]
   );
 
   const filtered = query.trim()
@@ -81,6 +81,19 @@ export function Topbar() {
           .includes(query.trim().toLowerCase())
       )
     : items;
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    Promise.all([
+      apiFetch<ApiProject[]>("/projects"),
+      apiFetch<ApiMonitor[]>("/monitors")
+    ])
+      .then(([projectData, monitorData]) => {
+        setProjects(projectData);
+        setMonitors(monitorData);
+      })
+      .catch(() => undefined);
+  }, [paletteOpen]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -120,7 +133,20 @@ export function Topbar() {
     };
   }, [paletteOpen]);
 
-  const unread = NOTIFICATIONS.filter((item) => item.unread).length;
+  const unread = notifications.filter((item) => item.unread).length;
+
+  async function markAllRead() {
+    await apiFetch("/notifications/read-all", { method: "POST" }).catch(
+      () => undefined
+    );
+    router.refresh();
+  }
+
+  async function signOut() {
+    await apiFetch("/auth/logout", { method: "POST" }).catch(() => undefined);
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <>
@@ -132,7 +158,7 @@ export function Topbar() {
         </Link>
 
         <div className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-dim lg:flex">
-          <span>{crumbs[0]}</span>
+          <span>{workspace.name}</span>
           <ChevronRight className="size-3 opacity-55" />
           <span className="font-medium text-ink">{crumbs[1]}</span>
         </div>
@@ -151,21 +177,19 @@ export function Topbar() {
           </button>
 
           <Link
-            href="/status/atlas-labs"
+            href={statusHref}
             className={cn(
               "inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[11.5px] font-medium",
-              summary.down > 0
+              usage.openIncidents > 0
                 ? "border-amber/25 bg-amber/8 text-amber"
                 : "border-up/22 bg-up/8 text-up"
             )}
           >
             <i className="size-1.5 rounded-full bg-current shadow-[0_0_0_3px_color-mix(in_srgb,currentColor_14%,transparent)]" />
             <span className="max-lg:hidden">
-              {summary.down > 0
-                ? "Partial outage"
-                : summary.degraded > 0
-                  ? "Degraded performance"
-                  : "All systems operational"}
+              {usage.openIncidents > 0
+                ? "Active incident"
+                : "All systems operational"}
             </span>
             <span className="lg:hidden">Status</span>
           </Link>
@@ -184,12 +208,20 @@ export function Topbar() {
             <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(356px,calc(100vw-24px))] overflow-hidden rounded-xl border border-line-2 bg-panel shadow-float">
               <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
                 <strong className="text-[12.5px]">Notifications</strong>
-                <span className="text-[11px] font-medium text-mint">
-                  Mark all read
-                </span>
+                {unread ? (
+                  <button
+                    type="button"
+                    onClick={markAllRead}
+                    className="text-[11px] font-medium text-mint"
+                  >
+                    Mark all read
+                  </button>
+                ) : (
+                  <span className="text-[10.5px] text-dim">All caught up</span>
+                )}
               </div>
               <div className="max-h-[340px] overflow-auto">
-                {NOTIFICATIONS.map((item) => (
+                {notifications.slice(0, 8).map((item) => (
                   <Link
                     key={item.id}
                     href={item.href}
@@ -220,6 +252,11 @@ export function Topbar() {
                     </span>
                   </Link>
                 ))}
+                {!notifications.length ? (
+                  <p className="px-4 py-8 text-center text-[11px] text-dim">
+                    New alerts and recoveries will appear here.
+                  </p>
+                ) : null}
               </div>
               <Link
                 href="/app/incidents"
@@ -233,17 +270,16 @@ export function Topbar() {
 
           <details className="group relative">
             <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full p-0.5 hover:bg-panel-2 [&::-webkit-details-marker]:hidden">
-              <Avatar name={USER.name} />
+              <Avatar name={user.name} color={user.avatarColor ?? "blue"} />
             </summary>
             <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[240px] rounded-xl border border-line-2 bg-panel p-1.5 shadow-float">
               <div className="border-b border-line px-2.5 py-2">
-                <strong className="block text-[12.5px]">{USER.name}</strong>
-                <span className="block text-[11px] text-dim">{USER.email}</span>
+                <strong className="block text-[12.5px]">{user.name}</strong>
+                <span className="block text-[11px] text-dim">{user.email}</span>
               </div>
               {[
                 { label: "Account settings", href: "/app/settings", icon: Settings },
-                { label: "Billing & usage", href: "/app/settings?tab=billing", icon: Settings },
-                { label: "Reset demo data", href: "/app", icon: RefreshCw }
+                { label: "Billing & usage", href: "/app/settings?tab=billing", icon: Settings }
               ].map((item) => (
                 <Link
                   key={item.label}
@@ -254,12 +290,13 @@ export function Topbar() {
                   {item.label}
                 </Link>
               ))}
-              <Link
-                href="/login"
-                className="mt-1 flex items-center gap-2 rounded-[7px] border-t border-line px-2.5 py-2 text-[12.5px] text-muted hover:bg-panel-2 hover:text-ink"
+              <button
+                type="button"
+                onClick={signOut}
+                className="mt-1 flex w-full items-center gap-2 rounded-[7px] border-t border-line px-2.5 py-2 text-left text-[12.5px] text-muted hover:bg-panel-2 hover:text-ink"
               >
                 Sign out
-              </Link>
+              </button>
             </div>
           </details>
 
@@ -287,7 +324,7 @@ export function Topbar() {
               ["Monitors", "/app/monitors"],
               ["Incidents", "/app/incidents"],
               ["Settings", "/app/settings"],
-              ["Status page", "/status/atlas-labs"]
+              ["Status page", statusHref]
             ].map(([label, href]) => (
               <Link
                 key={href}
