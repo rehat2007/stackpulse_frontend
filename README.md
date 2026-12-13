@@ -98,6 +98,7 @@ The app pages now read the live API: `/stats`, `/stats/series`, `/projects`, `/m
 ```powershell
 npm run dev        # Next dev server
 npm run typecheck  # tsc --noEmit
+npm test           # Vitest unit tests
 npm run build      # production build
 npm start          # serve the build
 ```
