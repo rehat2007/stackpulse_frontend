@@ -1,4 +1,4 @@
-# StackPulse — Frontend
+# StackPulse Ã¢â‚¬â€ Frontend
 
 Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4 + GSAP + Three.js + TanStack Query.
 
@@ -99,7 +99,7 @@ npm start          # serve the build
 
 - Login is prefilled with `alex@atlas.dev` / `stackpulse-demo` and redirects to `/app`.
 - All data on the app pages is mock data until `NEXT_PUBLIC_USE_MOCK=false`.
-- `⌘K` / `Ctrl+K` opens the command palette inside the app.
+- `Ã¢Å’ËœK` / `Ctrl+K` opens the command palette inside the app.
 - The theme toggle supports dark and light and is persisted by `next-themes`.
 
 ## Repository setup
@@ -117,6 +117,6 @@ This repository is intentionally separate from the API so each app can install, 
 The local repository is initialized and committed. Once the empty GitHub repository exists:
 
 ```powershell
-git remote add origin https://github.com/<your-account>/stackpulse-frontend.git
+git remote add origin https://github.com/<your-account>/stackpulse_frontend.git
 git push -u origin main
 ```
