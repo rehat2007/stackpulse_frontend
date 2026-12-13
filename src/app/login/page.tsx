@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams
 }: {
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; next?: string }>;
 }) {
   const params = await searchParams;
 
@@ -85,7 +85,10 @@ export default async function LoginPage({
         <div className="absolute right-5 top-5">
           <ThemeToggle />
         </div>
-        <AuthForm defaultEmail={params.email ?? ""} />
+        <AuthForm
+          defaultEmail={params.email ?? ""}
+          nextPath={params.next?.startsWith("/") ? params.next : "/app"}
+        />
       </main>
     </div>
   );

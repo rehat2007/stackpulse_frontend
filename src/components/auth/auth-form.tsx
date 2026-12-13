@@ -27,7 +27,13 @@ const COPY = {
   }
 };
 
-export function AuthForm({ defaultEmail = "" }: { defaultEmail?: string }) {
+export function AuthForm({
+  defaultEmail = "",
+  nextPath = "/app"
+}: {
+  defaultEmail?: string;
+  nextPath?: string;
+}) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +62,7 @@ export function AuthForm({ defaultEmail = "" }: { defaultEmail?: string }) {
         });
       }
       toast.success(mode === "signin" ? "Welcome back" : "Workspace created");
-      router.push("/app");
+      router.push(nextPath);
       router.refresh();
     } catch (error) {
       toast.error(

@@ -64,12 +64,18 @@ export function Switch({
   label,
   description,
   defaultChecked,
-  name
+  name,
+  checked,
+  onChange,
+  disabled
 }: {
   label: string;
   description?: string;
   defaultChecked?: boolean;
   name?: string;
+  checked?: boolean;
+  onChange?: (checked: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <label className="flex cursor-pointer items-start justify-between gap-5 border-b border-line/60 py-3 last:border-b-0">
@@ -85,7 +91,12 @@ export function Switch({
         <input
           type="checkbox"
           name={name}
-          defaultChecked={defaultChecked}
+          checked={checked}
+          defaultChecked={checked === undefined ? defaultChecked : undefined}
+          onChange={
+            onChange ? (event) => onChange(event.target.checked) : undefined
+          }
+          disabled={disabled}
           className="peer absolute size-0 opacity-0"
         />
         <span className="block h-[18px] w-8 rounded-full border border-line-2 bg-panel-3 transition peer-checked:border-mint/45 peer-checked:bg-mint/25 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-mint peer-checked:[&>span]:translate-x-3.5 peer-checked:[&>span]:bg-mint">

@@ -20,6 +20,9 @@ import Link from "next/link";
 import { PageHead } from "@/components/app/page-head";
 import { buttonVariants } from "@/components/ui/button";
 import { BillingSettings } from "@/components/app/billing-settings";
+import { NotificationsSettings } from "@/components/app/notifications-settings";
+import { TeamSettings } from "@/components/app/team-settings";
+import { ApiKeysSettings } from "@/components/app/api-keys-settings";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input, Select, Switch } from "@/components/ui/input";
 import { MEMBERS, RECIPIENTS } from "@/lib/mock-data";
@@ -97,10 +100,10 @@ export default async function SettingsPage({
         ))}
       </div>
 
-      {tab === "notifications" ? <NotificationsPanel /> : null}
+      {tab === "notifications" ? <NotificationsSettings /> : null}
       {tab === "integrations" ? <IntegrationsPanel /> : null}
-      {tab === "team" ? <TeamPanel /> : null}
-      {tab === "keys" ? <KeysPanel /> : null}
+      {tab === "team" ? <TeamSettings /> : null}
+      {tab === "keys" ? <ApiKeysSettings /> : null}
       {tab === "billing" ? <BillingSettings /> : null}
     </>
   );
